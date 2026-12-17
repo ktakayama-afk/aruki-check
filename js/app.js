@@ -8,6 +8,7 @@ import { judge, advanceTarget, LIMITS } from './status.js';
 import { makeStore } from './store.js';
 import { toGpx } from './gpx.js';
 import { MapView } from './map.js';
+import { hashData, decodeSite } from './share.js';
 import { unlockSound, alarm, keepAwake, letSleep, startCompass, giveFile } from './device.js';
 
 const $ = id => document.getElementById(id);
@@ -17,7 +18,7 @@ const st = {
   site: null, name: null, grid: null, cover: null,
   track: [], trackXY: [],          // 跡（残す形 [時刻, 緯度, 経度, 精度] と、地図の m）
   pos: null, posAt: 0, geoErr: null, compass: null,
-  walking: false, targetIdx: 0, done: null,
+  walking: false, targetIdx: 0, done: null, notice: null,   // notice = QR で設定を読んだ知らせ（区画を選ぶまで出す）
   headingUp: store.pref('headingUp', false), follow: true,
   sound: store.pref('sound', true), wake: '', lastAlarm: 0, unsaved: 0, compassAt: 0,
 };
@@ -53,7 +54,7 @@ async function readFile(input) {
 // ---------- 区画・跡 ----------
 function selectSection(name) {
   if (st.walking) return;
-  st.name = name; st.done = null; store.setPref('section', name);
+  st.name = name; st.done = null; st.notice = null; store.setPref('section', name);
   st.track = store.loadTrack(st.site.name, name);
   st.trackXY = st.track.map(p => toXY(p[1], p[2], st.site.epsg));
   st.grid = makeGrid(st.site, name); st.cover = newCover(st.grid); paintTrack(st.grid, st.cover, st.trackXY);
@@ -147,6 +148,7 @@ function render() {
   const stale = p && Date.now() - st.posAt > 15000;
   if (stale && st.site && st.name) { level = 'coarse'; text = `位置が ${Math.round((Date.now() - st.posAt) / 1000)} 秒 止まっています。画面を消していないか、空が開けているか確かめる`; }
   if (st.done && !st.walking) { level = 'done'; text = st.done; }
+  if (st.notice) { level = st.notice.ok ? 'done' : 'coarse'; text = st.notice.text; }
   const band = $('band'); band.className = level; band.textContent = text;
   const ring = s.alarm && !stale;
   document.body.classList.toggle('alarm', ring);
@@ -250,5 +252,13 @@ const saved = store.loadSite();
 if (saved) { try { setSite(saved, false); const n = store.pref('section', null); if (n && st.site.sections[n]) selectSection(n); } catch (e) { window.alert(e.message); } }
 $('guide').hidden = store.pref('guided', false) && !!st.site;
 render(); watch();
+// QR から開かれたとき: # の後ろの設定を読み、ファイルから選んだときと同じ確かめと保存をして、# を消す
+const qr = hashData(location.hash);
+if (qr) decodeSite(qr).then(text => {
+  setSite(text, true);
+  st.notice = { ok: true, text: `現場の設定を読みました（${st.site.name || '名前なし'}・区画 ${Object.keys(st.site.sections).length} つ）。区画を選んでください` };
+}).catch(e => { st.notice = { ok: false, text: e.message }; }).finally(() => {
+  history.replaceState(null, '', location.pathname + location.search); render();
+});
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__aruki = st; window.__arukiMap = map;   // 確かめ用（画面の写しを撮る道具が状態を読む）

@@ -1,8 +1,8 @@
 // 一度開けばネットが無くても動くようにする（service worker）。アプリの部品をこの iPad に写しておく。
 // 部品を入れ替えたら VERSION を上げる（上げなくても、ネットのある所で 2 回開けば新しくなる）。
-const VERSION = 'aruki-2026-12-17a';
+const VERSION = 'aruki-2026-12-17c';
 const FILES = ['./', 'index.html', 'style.css', 'manifest.json', 'icon-180.png', 'icon-512.png',
-  'js/app.js', 'js/geo.js', 'js/geom.js', 'js/site.js', 'js/coverage.js', 'js/status.js', 'js/store.js', 'js/gpx.js', 'js/map.js', 'js/device.js'];
+  'js/app.js', 'js/geo.js', 'js/geom.js', 'js/site.js', 'js/coverage.js', 'js/status.js', 'js/store.js', 'js/gpx.js', 'js/map.js', 'js/device.js', 'js/share.js'];
 const TILES = 'aruki-tiles', TILE_HOST = 'cyberjapandata.gsi.go.jp', TILE_MAX = 600;
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
