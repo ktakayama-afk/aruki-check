@@ -1,0 +1,15 @@
+{
+  "name": "歩きながら見る",
+  "short_name": "歩きながら見る",
+  "description": "撮っている最中に、区画の中か・計画の道からのずれ・撮れた見込みを見る",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16202b",
+  "theme_color": "#16202b",
+  "lang": "ja",
+  "icons": [
+    {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

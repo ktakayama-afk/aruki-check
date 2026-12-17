@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>歩きながら見る</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="歩きながら見る">
+<meta name="theme-color" content="#16202b">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div id="secs" aria-label="区画を選ぶ"><span class="hint">区画</span></div>
+  <button id="start" class="go" disabled>歩き始める</button>
+  <button id="stop" class="end" disabled>終わる</button>
+  <button id="menuBtn" aria-label="設定">設定</button>
+</header>
+<div id="band" class="wait" role="status">現場の設定（現場.json）を読み込んでください</div>
+<div id="bar"><i></i><span id="barText"></span></div>
+<main>
+  <canvas id="map"></canvas>
+  <div id="mapBtns">
+    <button id="rot">北が上</button>
+    <button id="follow">今の位置へ</button>
+    <button id="fit">区画の全体</button>
+  </div>
+  <div id="legend"><b class="g"></b>撮れた見込み（歩いた跡から 10 m 以内）<b class="r"></b>まだ</div>
+  <section id="guide" hidden>
+    <h2>はじめに（3 つ）</h2>
+    <ol>
+      <li id="g1"><b>現場.json を読む</b><span>iPad の「ファイル」に入れた 現場.json を選びます。設定は、この iPad の中にだけ残ります。</span>
+        <label class="file">現場.json を選ぶ<input type="file" class="siteFile"></label></li>
+      <li id="g2"><b>区画を選ぶ</b><span>いちばん上の A・B・C・D から、これから撮る区画を押します。</span></li>
+      <li id="g3"><b>「歩き始める」を押す</b><span>スキャナーの記録を始めるのと同じ所で押します。そこが「歩き始めた点」になり、終わりにそこへ戻ります。</span></li>
+    </ol>
+    <p id="guideNote"></p>
+    <button id="guideClose">案内を閉じる</button>
+  </section>
+</main>
+<footer>
+  <div class="tile" id="tNext"><h3>次の点（計画の道）</h3><div class="row"><svg class="arrow" viewBox="-50 -50 100 100"><path d="M0-44 28 30 0 14-28 30Z"/></svg><div><div class="big">—</div><div class="sub"></div></div></div>
+    <div class="step"><button id="prevPt" aria-label="前の点">◀ 前</button><button id="nextPt" aria-label="次の点">次 ▶</button></div></div>
+  <div class="tile" id="tRed"><h3>いちばん近い赤（まだの所）</h3><div class="row"><svg class="arrow red" viewBox="-50 -50 100 100"><path d="M0-44 28 30 0 14-28 30Z"/></svg><div><div class="big">—</div><div class="sub"></div></div></div></div>
+  <div class="tile" id="tStart"><h3>歩き始めた点まで</h3><div class="row"><svg class="arrow blue" viewBox="-50 -50 100 100"><path d="M0-44 28 30 0 14-28 30Z"/></svg><div><div class="big">—</div><div class="sub"></div></div></div></div>
+  <div class="tile" id="tGps"><h3>GPS の精度</h3><div class="row"><div><div class="big">—</div><div class="sub"></div></div></div></div>
+</footer>
+<div id="menu" hidden>
+  <div class="sheet">
+    <h2>設定</h2>
+    <p id="siteName"></p>
+    <label class="file">現場.json を読み込む（入れ替える）<input type="file" class="siteFile"></label>
+    <button id="gpx">この区画の跡を書き出す（GPX）</button>
+    <button id="clearTrack" class="danger">この区画の跡を消す</button>
+    <button id="sound">音: 鳴らす</button>
+    <button id="tiles">航空写真: 出す</button>
+    <button id="showGuide">はじめの案内をもう一度見る</button>
+    <button id="clearSite" class="danger">現場の設定をこの iPad から消す</button>
+    <p id="wake"></p>
+    <p class="small">現場の設定と歩いた跡は、この iPad の中にだけ残ります。どこにも送りません。<br>撮れた見込み = 歩いた跡から 10 m 以内に入った 2 m の升の割合。物の陰は分からないので、撮り直しが要るかは Mac の道具で確かめます。</p>
+    <button id="menuClose" class="go">閉じる</button>
+  </div>
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
